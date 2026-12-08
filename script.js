@@ -1,31 +1,56 @@
-const toggle = document.querySelector(".menu-toggle");
-const nav = document.querySelector(".nav");
-toggle.addEventListener("click", () => {
-  const open = nav.classList.toggle("open");
-  toggle.setAttribute("aria-expanded", String(open));
-  toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-  toggle.textContent = open ? "×" : "☰";
-});
-document.querySelectorAll(".nav a").forEach(link => link.addEventListener("click", () => {
-  nav.classList.remove("open");
-  toggle.setAttribute("aria-expanded", "false");
-  toggle.textContent = "☰";
-}));
-document.getElementById("year").textContent = new Date().getFullYear();
+const menuButton = document.querySelector('.menu-btn');
+const nav = document.querySelector('.nav');
 
-document.getElementById("contactForm").addEventListener("submit", event => {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const subject = encodeURIComponent(`Project enquiry: ${data.get("service")}`);
-  const body = encodeURIComponent(
-    `Name: ${data.get("name")}\nBusiness email: ${data.get("email")}\nService: ${data.get("service")}\n\nProject details:\n${data.get("message")}\n\nPlease add the official Vidura Services FZ-LLC recipient email in script.js before publishing.`
-  );
-  // Replace this placeholder with the company's verified business email before launch.
-  const recipient = "YOUR_OFFICIAL_EMAIL@example.com";
-  if (recipient.includes("YOUR_OFFICIAL_EMAIL")) {
-    document.getElementById("formHint").textContent = "The website is ready for your official business email. Add it in script.js before publishing so enquiries reach your inbox.";
-    alert("Contact form is designed. Add your official company email in script.js before publishing to receive enquiries.");
-    return;
-  }
-  window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
-});
+if (menuButton && nav) {
+  menuButton.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    menuButton.setAttribute('aria-expanded', String(open));
+  });
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    nav.classList.remove('open');
+    menuButton.setAttribute('aria-expanded', 'false');
+  }));
+}
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(item => revealObserver.observe(item));
+
+
+// Send website enquiries directly to Vidura Services on WhatsApp.
+const contactForm = document.getElementById('contactForm');
+if (contactForm) {
+  contactForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!contactForm.reportValidity()) return;
+
+    const data = new FormData(contactForm);
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const service = String(data.get('service') || '').trim();
+    const message = String(data.get('message') || '').trim();
+    const whatsappMessage = [
+      'Hello Vidura Services FZ-LLC,',
+      '',
+      'I would like to make an enquiry.',
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Service: ${service}`,
+      '',
+      'Project details:',
+      message
+    ].join('\n');
+
+    const whatsappUrl = `https://wa.me/917015503081?text=${encodeURIComponent(whatsappMessage)}`;
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  });
+}
